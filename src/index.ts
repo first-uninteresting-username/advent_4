@@ -5,6 +5,20 @@ import { firstNumber } from "./helpers.js";
 const channel = process.env.AD_4_CHANNEL_ID!;
 const operator = process.env.AD_4_OPERATOR;
 
+interface XkcdComic {
+  num: number;
+  title: string;
+  alt: string;
+  img: string;
+}
+
+function escapeMrkdwn(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 const app = new App({
   // Using AD_4_* prefix in case you would want to have multiple bots
   token: process.env.AD_4_SLACK_BOT_TOKEN!, // xoxb-
@@ -21,12 +35,64 @@ app.event("member_joined_channel", async ({ event, logger, say }) => {
 });
 
 app.message(/^xkcd/i, async ({ message, say }) => {
-  if (message.subtype !== undefined) return;
-  if (message.bot_id || !message.user) return;
+  if (
+    message.subtype !== undefined ||
+    message.bot_id ||
+    !message.user ||
+    message.text === undefined ||
+    message.channel !== channel
+  ) return;
+
+  const thread = message.thread_ts ?? message.ts;
+
+  const num = firstNumber(message.text)
+  if (num === null) return;
+
+  const url = `https://xkcd.com/${num}/info.0.json`;
+
+  let res: Response
+  try {
+    res = await fetch(url);
+  } catch {
+    await say({
+      text: `Could not fetch XKCD ${num}, most likely cause is a network failure, contact <@${operator}>`,
+      thread_ts: thread,
+    });
+    return;
+  }
+
+  if (!res.ok) {
+    await say({
+      text: `Could not fetch XKCD ${num}, are you sure it exists? contact <@${operator}> if you believe this is a mistake`,
+      thread_ts: thread,
+    });
+    return;
+  }
+
+  const comic = (await res.json()) as XkcdComic;
+  const comicUrl = `https://xkcd.com/${comic.num}/`;
 
   await say({
-    text: ``,
-    thread_ts: message.thread_ts ?? message.ts,
+    text: `xkcd #${comic.num}: ${comic.title} ${comicUrl}`,
+    blocks: [
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: `*<${comicUrl}|${escapeMrkdwn(comic.title)}>*`,
+        },
+      },
+      {
+        type: "image",
+        image_url: comic.img,
+        alt_text: comic.alt || comic.title,
+      },
+      {
+        type: "context",
+        elements: [{ type: "mrkdwn", text: escapeMrkdwn(comic.alt) }],
+      },
+    ],
+    thread_ts: thread,
   });
 });
 
