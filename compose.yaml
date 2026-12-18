@@ -1,5 +1,5 @@
 services:
   bot:
-    image: ghcr.io/first-uninteresting-username/advent_4:latest
+    image: ghcr.io/first-uninteresting-username/advent_4:latest@sha256:9715ab3afa1013ced4294aac6a7705a0212d147cf02062bd34a48a84b57a6fa2
     env_file: .env
     restart: unless-stopped
