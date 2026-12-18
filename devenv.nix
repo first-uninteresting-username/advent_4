@@ -27,7 +27,10 @@
       excludes = ["devenv.lock"];
     };
     trim-trailing-whitespace.enable = true;
-    check-json.enable = true;
+    check-json = {
+      enable = true;
+      excludes = ["tsconfig.json"]; # Contains comments
+    };
     check-yaml.enable = true;
     alejandra.enable = true;
     eslint.enable = true;
