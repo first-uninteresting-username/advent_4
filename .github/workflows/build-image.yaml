@@ -1,0 +1,64 @@
+name: Build image
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "main"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-image
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - id: tags
+        run: |
+          echo "date=$(date +%s)" >> "$GITHUB_OUTPUT"
+          echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "cache=ghcr.io/${GITHUB_REPOSITORY,,}-cache" >> "$GITHUB_OUTPUT"
+
+      - id: lowercase
+        shell: bash
+        env:
+          ACTOR: ${{ github.actor }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          echo "user=${ACTOR,,}" >> "$GITHUB_OUTPUT"
+          echo "repo=${REPO,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: redhat-actions/podman-login@v2
+        with:
+          registry: ghcr.io
+          username: ${{ steps.lowercase.outputs.user }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build
+        id: build
+        uses: redhat-actions/buildah-build@v3
+        with:
+          image: ${{ steps.lowercase.outputs.repo }}
+          tags: latest ${{ steps.tags.outputs.date }} ${{ steps.tags.outputs.sha }}
+          containerfiles: ./Containerfile
+          layers: true
+          extra-args: |
+            --cache-from=${{ steps.tags.outputs.cache }}
+            --cache-to=${{ steps.tags.outputs.cache }}
+
+      - name: Push
+        uses: redhat-actions/push-to-registry@v3
+        with:
+          image: ${{ steps.build.outputs.image }}
+          tags: ${{ steps.build.outputs.tags }}
+          registry: ghcr.io/${{ steps.lowercase.outputs.user }}
+          username: ${{ steps.lowercase.outputs.user }}
+          password: ${{ secrets.GITHUB_TOKEN }}
