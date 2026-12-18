@@ -1,4 +1,4 @@
-FROM ghcr.io/pnpm/pnpm:12-alpine AS builder
+FROM ghcr.io/pnpm/pnpm:12 AS builder
 
 RUN pnpm runtime set node 26 -g
 
@@ -10,7 +10,7 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm run build
 
-FROM ghcr.io/pnpm/pnpm:12-alpine AS prod-deps
+FROM ghcr.io/pnpm/pnpm:12 AS prod-deps
 WORKDIR /build
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -19,7 +19,7 @@ RUN pnpm fetch --prod
 COPY . .
 RUN pnpm install --offline --frozen-lockfile --prod
 
-FROM node:26-alpine
+FROM node:26-slim
 
 WORKDIR /app
 
