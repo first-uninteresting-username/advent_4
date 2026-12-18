@@ -1,0 +1,5 @@
+services:
+  bot:
+    image: ghcr.io/first-uninteresting-username/advent_4:latest
+    env_file: .env
+    restart: unless-stopped

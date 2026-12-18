@@ -1,0 +1,34 @@
+_metadata:
+  major_version: 1
+display_information:
+  name: second-uninteresting-bot
+  description: Bot for day 4 of Hack Club Advent
+features:
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: true
+  bot_user:
+    display_name: second-uninteresting-bot
+    always_online: true
+  slash_commands:
+    - command: /dm-me
+      description: Get a DM from the bot
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - channels:read
+      - channels:history
+      - chat:write
+      - commands
+settings:
+  event_subscriptions:
+    bot_events:
+      - member_joined_channel
+      - message.channels
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false
