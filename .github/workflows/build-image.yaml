@@ -36,7 +36,7 @@ jobs:
           echo "repo=${REPO,,}" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
-        uses: redhat-actions/podman-login@v2
+        uses: redhat-actions/podman-login@7719287bc958425c28c9137c5c95a2c13dae854b # v2
         with:
           registry: ghcr.io
           username: ${{ steps.lowercase.outputs.user }}
@@ -44,7 +44,7 @@ jobs:
 
       - name: Build
         id: build
-        uses: redhat-actions/buildah-build@v3
+        uses: redhat-actions/buildah-build@fe349219661724c38ee6c7c550cf888f5516b32e # v3
         with:
           image: ${{ steps.lowercase.outputs.repo }}
           tags: latest ${{ steps.tags.outputs.date }} ${{ steps.tags.outputs.sha }}
@@ -55,7 +55,7 @@ jobs:
             --cache-to=${{ steps.tags.outputs.cache }}
 
       - name: Push
-        uses: redhat-actions/push-to-registry@v3
+        uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3
         with:
           image: ${{ steps.build.outputs.image }}
           tags: ${{ steps.build.outputs.tags }}
