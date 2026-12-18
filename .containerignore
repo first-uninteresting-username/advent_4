@@ -1,0 +1,15 @@
+.agents/*
+.claude/*
+.github/*
+.gram/*
+.env.example
+.envrc
+.gitignore
+*.md
+devenv.*
+LICENSE
+renovate.json5
+
+# Local only
+.env
+node_modules
