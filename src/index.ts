@@ -34,7 +34,7 @@ app.event("member_joined_channel", async ({ event, logger, say }) => {
   }
 });
 
-app.message(/^xkcd/i, async ({ message, say }) => {
+app.message(/\bxkcd\b/i, async ({ message, say }) => {
   if (
     message.subtype !== undefined ||
     message.bot_id ||
