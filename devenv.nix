@@ -1,6 +1,17 @@
 {pkgs, ...}: {
   packages = [pkgs.git];
 
+  languages = {
+    typescript.enable = true;
+    javascript = {
+      enable = true;
+      pnpm = {
+        enable = true;
+        install.enable = true;
+      };
+    };
+  };
+
   git-hooks.hooks = {
     check-added-large-files.enable = true;
     check-merge-conflicts.enable = true;
@@ -13,5 +24,6 @@
     check-json.enable = true;
     check-yaml.enable = true;
     alejandra.enable = true;
+    eslint.enable = true;
   };
 }
