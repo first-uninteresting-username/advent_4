@@ -1,5 +1,11 @@
 {pkgs, ...}: {
-  packages = [pkgs.git];
+  packages = [
+    pkgs.git
+    pkgs.vtsls
+    pkgs.vscode-langservers-extracted
+    pkgs.yaml-language-server
+    pkgs.nil
+  ];
 
   languages = {
     typescript.enable = true;
