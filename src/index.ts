@@ -96,6 +96,19 @@ app.message(/^xkcd/i, async ({ message, say }) => {
   });
 });
 
+app.command('/dm-me', async ({ command, ack, respond, client }) => {
+  await ack();
+  if (command.channel_id !== channel) {
+    respond({
+      text: `This bot may only be used in <#${channel}>`
+    });
+    return;
+  };
+  const user = command.user_id;
+
+  await client.chat.postMessage({ channel: user, text: `Hi <@${user}>, I'm <@${operator}>'s bot made for day 4 of Advent` });
+});
+
 try {
   await app.start()
   app.logger.info("the bot is running");
